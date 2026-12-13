@@ -106,7 +106,8 @@ function renderProjects(){
     featuredWrap.innerHTML = projectItem(first, ++number, 'feature-wide') +
       `<div class="work__pair">${pair.map((p, i) => projectItem(p, ++number, variants[i])).join('')}</div>`;
   }
-  const pattern = ['wide', 'narrow', 'narrow', 'wide'];
+  // Wiersze: szeroka+wąska+wąska | wąska+wąska+szeroka | szeroka+szeroka (desktop 4 kolumny, telefon 2).
+  const pattern = ['wide', 'narrow', 'narrow', 'narrow', 'narrow', 'wide', 'wide', 'wide'];
   grid.innerHTML = rest.map((p, i) => projectItem(p, ++number, pattern[i % pattern.length])).join('');
   $$('.work-item').forEach(item => observer.observe(item));
   $$('[data-project]').forEach(button => button.addEventListener('click', () => openProject(button.dataset.project)));
@@ -245,7 +246,9 @@ function renderServices(){
 function renderAbout(){
   const about = $('#aboutBody');
   if(!about) return;
-  about.innerHTML = (site.about || []).map(p => `<p>${p}</p>`).join('');
+  const paragraphs = (site.about || []).map(p => `<p>${p}</p>`);
+  about.innerHTML = paragraphs.slice(0, 2).join('') + (paragraphs.length > 2
+    ? `<details class="studio__more"><summary>Czytaj więcej o pracowni</summary>${paragraphs.slice(2).join('')}</details>` : '');
 }
 
 let currentProject = null;
