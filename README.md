@@ -2,4 +2,4 @@
 
 Środowisko podglądowe (noindex, bez GA4, formularz zablokowany): https://wianeze.github.io/lnwnetrza-preview/
 
-Zawiera wyłącznie zbudowane pliki strony. Źródło: commit `72d04b8` (release/1.2). Nie edytuj ręcznie — publikacja przez `tools/publish-preview.mjs`.
+Zawiera wyłącznie zbudowane pliki strony. Źródło: commit `581b5c1` (release/1.2). Nie edytuj ręcznie — publikacja przez `tools/publish-preview.mjs`.

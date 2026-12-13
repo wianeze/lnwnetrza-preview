@@ -254,7 +254,7 @@ function renderAbout(){
 let currentProject = null;
 let galleryReturnFocus = null;
 let currentIndex = 0;
-function openProject(slug){
+function openProject(slug, startIndex = 0){
   const project = (site.projects || []).find(p => p.slug === slug);
   if(!project) return;
   // Zainteresowanie realizacją = otwarcie galerii (przesunięcia zdjęć nie są mierzone). Konwersja to wyłącznie generate_lead.
@@ -275,7 +275,7 @@ function openProject(slug){
   $('#projectModal').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   document.body.classList.add('gallery-open');
-  showImage(0);
+  showImage(Math.max(0, Math.min(startIndex, project.images.length - 1)));
   setTimeout(() => $('.project-modal__close')?.focus({ preventScroll:true }), 40);
 }
 // Lekkie miniatury paska galerii (assets/projects/<slug>/thumbs/); pełne zdjęcie ładuje się dopiero przy wyświetleniu.
@@ -410,4 +410,86 @@ if (formNote && formStatus) {
   watch.observe(document.body, { attributes:true, attributeFilter:['class'] });
   if($('#cookieConsent')) watch.observe($('#cookieConsent'), { attributes:true, attributeFilter:['hidden'] });
   update();
+})();
+
+// Hero: prezentacja wybranych realizacji — losowe pierwsze zdjęcie (skrypt w hero), zmiana co 8 s, przenikanie ~1,2 s,
+// licznik, ręczna zmiana, pauza, otwarcie galerii bieżącej realizacji. Kolejne zdjęcie pobierane z wyprzedzeniem;
+// rotacja zatrzymana poza ekranem, w nieaktywnej karcie i przy prefers-reduced-motion (wtedy tylko ręcznie).
+(() => {
+  const H = window.LN_HERO;
+  const hero = $('#start');
+  const show = $('#heroShow');
+  if(!H || !hero || !show || !H.slides?.length) return;
+  const layers = [$('#heroSlideA'), $('#heroSlideB')];
+  const nameEl = $('#heroProjectName'), countEl = $('#heroCount'), toggle = $('#heroToggle');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const total = H.slides.length;
+  const pad = n => String(n).padStart(2, '0');
+  let index = H.index, front = 0, busy = false, inView = true, timer = null, prepTimer = null;
+  let paused = reduceMotion.matches;
+
+  const label = manual => {
+    nameEl.textContent = H.slides[index].t;
+    countEl.textContent = `${pad(index + 1)} / ${pad(total)}`;
+    countEl.setAttribute('aria-live', manual ? 'polite' : 'off');
+  };
+  const prepare = target => {
+    const back = layers[1 - front];
+    if(back.dataset.slide === String(target)) return;
+    back.dataset.slide = String(target);
+    H.set(back, H.slides[target]);
+  };
+  const stop = () => { clearTimeout(timer); clearTimeout(prepTimer); hero.classList.remove('is-running'); };
+  const schedule = () => {
+    stop();
+    if(paused || !inView || document.hidden || total < 2) return;
+    void hero.offsetWidth;
+    hero.classList.add('is-running');
+    prepTimer = setTimeout(() => prepare((index + 1) % total), 3000);
+    timer = setTimeout(() => go(index + 1, false), 8000);
+  };
+  const go = (target, manual) => {
+    target = (target + total) % total;
+    if(busy || target === index) return;
+    busy = true;
+    stop();
+    prepare(target);
+    const back = layers[1 - front];
+    const reveal = () => {
+      back.classList.add('is-active');
+      layers[front].classList.remove('is-active');
+      front = 1 - front;
+      index = target;
+      H.index = index;
+      label(manual);
+      busy = false;
+      schedule();
+    };
+    const ready = back.complete && back.naturalWidth ? Promise.resolve() : new Promise(resolve => { back.addEventListener('load', resolve, { once:true }); back.addEventListener('error', resolve, { once:true }); });
+    ready.then(() => (back.decode ? back.decode().catch(() => {}) : null)).then(reveal);
+  };
+  const setPaused = value => {
+    paused = value;
+    hero.classList.toggle('is-paused', paused);
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.setAttribute('aria-label', paused ? 'Wznów prezentację' : 'Zatrzymaj prezentację');
+    schedule();
+  };
+
+  layers[0].dataset.slide = String(index);
+  $('#heroPrev')?.addEventListener('click', () => go(index - 1, true));
+  $('#heroNext')?.addEventListener('click', () => go(index + 1, true));
+  toggle?.addEventListener('click', () => setPaused(!paused));
+  $('#heroProject')?.addEventListener('click', () => {
+    const slide = H.slides[index];
+    const project = (site.projects || []).find(p => p.slug === slide.s);
+    openProject(slide.s, project ? Math.max(0, project.images.indexOf(slide.i)) : 0);
+  });
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; schedule(); }, { threshold:.25 }).observe(hero);
+  document.addEventListener('visibilitychange', schedule);
+  reduceMotion.addEventListener?.('change', event => setPaused(event.matches));
+  setPaused(paused);
+  label(false);
+  // Pierwsza zmiana dopiero po wczytaniu strony — nic nie konkuruje z pierwszym zdjęciem.
+  if(document.readyState !== 'complete') { stop(); window.addEventListener('load', schedule, { once:true }); }
 })();
