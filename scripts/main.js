@@ -41,7 +41,7 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && navOpen){ setNav(false); navToggleMobile?.focus(); }
   // Menu pełnoekranowe (mobile): fokus pozostaje w menu i przycisku zamknięcia.
   if(e.key === 'Tab' && navOpen){
-    const items = [navToggleMobile, ...$$('.site-nav a')].filter(el => el && el.getClientRects().length);
+    const items = [...$$('.site-header__social a'), navToggleMobile, ...$$('.site-nav a')].filter(el => el && el.getClientRects().length);
     const first = items[0], last = items[items.length - 1];
     if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
     else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }

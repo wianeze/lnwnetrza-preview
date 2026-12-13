@@ -60,15 +60,18 @@
     {s:'jodlowa-1',t:'Jodłowa I',i:'assets/projects/jodlowa-1/cover.webp',w:1600,b:'assets/hero/slides/jodlowa-1-cover',v:[800,1200],pd:'50% 55%',pm:'30% 50%',a:'Salon z rudą aksamitną sofą i tapetą z motywem ptaków — realizacja Jodłowa I'},
     {s:'popowice-22',t:'Popowice 22',i:'assets/projects/popowice-22/04.webp',w:1900,b:'assets/hero/slides/popowice-22-04',v:[800,1200,1600],pd:'55% 50%',pm:'54% 50%',a:'Rattanowy fotel i roślina na tle ciepłej ściany — realizacja Popowice 22'}
   ];
+  /* Telefon (< 768 px): pionowy kadr -m.webp (wycinek w miejscu pm, pełna rozdzielczość) zamiast całego poziomego zdjęcia. */
+  function mob(){return !!(window.matchMedia&&matchMedia('(max-width: 767px)').matches);}
   function srcset(x){return x.v.map(function(w){return x.b+'-'+w+'.webp '+w+'w';}).concat(x.i+' '+x.w+'w').join(', ');}
-  function set(el,x){el.sizes='100vw';el.srcset=srcset(x);el.src=x.b+'-1200.webp';el.alt=x.a;el.style.setProperty('--pos-d',x.pd);el.style.setProperty('--pos-m',x.pm);}
-  var i=Math.floor(Math.random()*slides.length),l=document.createElement('link');
-  l.rel='preload';l.as='image';l.setAttribute('imagesrcset',srcset(slides[i]));l.setAttribute('imagesizes','100vw');l.setAttribute('fetchpriority','high');l.href=slides[i].b+'-1200.webp';
+  function set(el,x){if(mob()){el.removeAttribute('srcset');el.removeAttribute('sizes');el.src=x.b+'-m.webp';el.style.setProperty('--pos-m','50% 50%');}else{el.sizes='100vw';el.srcset=srcset(x);el.src=x.b+'-1200.webp';el.style.setProperty('--pos-m',x.pm);}el.alt=x.a;el.style.setProperty('--pos-d',x.pd);}
+  var i=Math.floor(Math.random()*slides.length),x=slides[i],l=document.createElement('link');
+  l.rel='preload';l.as='image';l.setAttribute('fetchpriority','high');
+  if(mob()){l.href=x.b+'-m.webp';}else{l.setAttribute('imagesrcset',srcset(x));l.setAttribute('imagesizes','100vw');l.href=x.b+'-1200.webp';}
   document.head.appendChild(l);
   window.LN_HERO={slides:slides,index:i,set:set};
 })();
   </script>
-  <link rel="stylesheet" href="styles/main.css?v=202" />
+  <link rel="stylesheet" href="styles/main.css?v=203" />
   <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -89,6 +92,11 @@
     <a class="site-header__logo" href="#start" aria-label="LN Wnętrza – strona główna">
       <img src="assets/NOWE ASSETY/transparent-logo.png" alt="LN Architektura i Wnętrza" width="320" height="320">
     </a>
+    <span class="site-header__wordmark" aria-hidden="true">LN <small>architektura &amp; wnętrza</small></span>
+    <span class="site-header__social">
+      <a class="social-icon" href="https://www.instagram.com/lnwnetrza/" target="_blank" rel="noreferrer" aria-label="Instagram LN Wnętrza"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="igGradHeader" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".28" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".78" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><g fill="none" stroke="url(#igGradHeader)" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1"/></g></svg></a>
+      <a class="social-icon" href="https://www.facebook.com/LNwnetrza/" target="_blank" rel="noreferrer" aria-label="Facebook LN Wnętrza"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M14.2 8.2H16V5.3c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.6v2.6H6.2v3.2H9V23h3.4v-7.4h2.8l.5-3.2h-3.3V10c0-.9.3-1.8 1.8-1.8Z"/></svg></a>
+    </span>
     <nav class="site-nav" id="siteMenu" aria-label="Nawigacja główna">
       <ol class="site-nav__list">
         <li><a href="#realizacje"><span class="site-nav__no" aria-hidden="true">01</span>Realizacje</a></li>
@@ -114,13 +122,14 @@
   <main id="main">
     <section class="hero" id="start" aria-labelledby="heroTitle">
       <div class="hero__text">
-        <p class="eyebrow hero__eyebrow">Pracownia architektury wnętrz <span aria-hidden="true">·</span> Wrocław</p>
+        <p class="eyebrow hero__eyebrow">Pracownia architektury wnętrz<span class="hero__eyebrowCity"> <span aria-hidden="true">·</span> Wrocław</span></p>
         <h1 class="hero__title" id="heroTitle"><span>Równowaga</span> <span>między pięknem</span> <span>a funkcjonalnością.</span></h1>
         <p class="hero__lead">Projektujemy mieszkania, domy, apartamenty i wnętrza usługowe — od koncepcji po realizację. Każde wnętrze powstaje indywidualnie, z dbałością o najmniejszy detal.</p>
         <div class="hero__actions">
           <a class="btn btn--dark" href="#kontakt" data-analytics-cta="hero">Umów konsultację</a>
           <a class="btn-link" href="#realizacje">Zobacz realizacje</a>
         </div>
+        <p class="hero__contact"><a href="tel:+48694679695">694 679 695</a><a href="mailto:biuro.lnwnetrza@gmail.com">biuro.lnwnetrza@gmail.com</a></p>
         <div class="hero__show" aria-label="Prezentacja realizacji">
           <button class="hero__project" id="heroProject" type="button"><span class="hero__projectLabel">Realizacja</span><span class="hero__projectName" id="heroProjectName">Księcia Witolda</span><span class="hero__projectOpen"> — otwórz galerię</span></button>
           <div class="hero__controls">
@@ -239,8 +248,8 @@
           <div><dt>Pracownia</dt><dd><a class="contact__address" href="https://www.google.com/maps/search/?api=1&query=Ksi%C4%99dza+Wincentego+Krai%C5%84skiego+16%2C+Wroc%C5%82aw" target="_blank" rel="noreferrer">ul. Kraińskiego 16, Wrocław</a></dd></div>
         </dl>
         <div class="contact__links">
-          <a href="https://www.instagram.com/lnwnetrza/" target="_blank" rel="noreferrer">Instagram</a>
-          <a href="https://www.facebook.com/LNwnetrza/" target="_blank" rel="noreferrer">Facebook</a>
+          <a href="https://www.instagram.com/lnwnetrza/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="igGradContact" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".28" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".78" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><g fill="none" stroke="url(#igGradContact)" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1"/></g></svg>Instagram</a>
+          <a href="https://www.facebook.com/LNwnetrza/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M14.2 8.2H16V5.3c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.6v2.6H6.2v3.2H9V23h3.4v-7.4h2.8l.5-3.2h-3.3V10c0-.9.3-1.8 1.8-1.8Z"/></svg>Facebook</a>
         </div>
         <a class="contact__map" href="https://www.google.com/maps/search/?api=1&query=Ksi%C4%99dza+Wincentego+Krai%C5%84skiego+16%2C+Wroc%C5%82aw" target="_blank" rel="noreferrer" aria-label="Otwórz lokalizację w Google Maps">
           <img src="assets/contact/map.webp" alt="Mapa lokalizacji LN Wnętrza, Księdza Wincentego Kraińskiego 16, Wrocław" loading="lazy" decoding="async" width="1099" height="705">
@@ -319,8 +328,8 @@
     </div>
     <div class="site-footer__col">
       <p class="eyebrow">Obserwuj</p>
-      <a href="https://www.instagram.com/lnwnetrza/" target="_blank" rel="noreferrer">Instagram</a>
-      <a href="https://www.facebook.com/LNwnetrza/" target="_blank" rel="noreferrer">Facebook</a>
+      <a href="https://www.instagram.com/lnwnetrza/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="igGradFooter" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".28" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".78" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><g fill="none" stroke="url(#igGradFooter)" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1"/></g></svg>Instagram</a>
+      <a href="https://www.facebook.com/LNwnetrza/" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M14.2 8.2H16V5.3c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.6v2.6H6.2v3.2H9V23h3.4v-7.4h2.8l.5-3.2h-3.3V10c0-.9.3-1.8 1.8-1.8Z"/></svg>Facebook</a>
     </div>
     <div class="site-footer__bottom">
       <p>© 2026 LN Architektura &amp; Wnętrza</p>
@@ -358,7 +367,7 @@
   </section>
 
   <script src="scripts/data.js?v=3" defer></script>
-  <script src="scripts/main.js?v=20" defer></script>
+  <script src="scripts/main.js?v=21" defer></script>
   <script src="test-env/test-mode.js" defer></script>
 </body>
 </html>

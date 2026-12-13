@@ -100,6 +100,38 @@ body.nav-open .site-header__menuIcon::after{content:"";position:absolute;left:0;
 .site-nav__social{display:flex;gap:24px}
 .site-nav__social a{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-2)}
 
+/* Mobile (< 768 px) — hybryda z Release 1.1: logo, nazwa pracowni, kolorowe ikony Instagrama i Facebooka,
+   hamburger z trzech linii; menu: wyśrodkowane pozycje wersalikami z liniami, telefon i e-mail tuż pod nimi */
+.site-header__wordmark,.site-header__social{display:none}
+@media (max-width:767.98px){
+  :root{--header:68px}
+  .site-header{gap:4px;padding:0 6px 0 10px}
+  .site-header__logo img{width:54px;height:54px}
+  .site-header__wordmark{display:block;flex:1 1 auto;min-width:0;overflow:hidden;font-family:var(--font-light);font-size:clamp(12px,3.75vw,17px);font-weight:200;line-height:1.2;letter-spacing:.02em;text-align:center;white-space:nowrap;color:var(--text);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .site-header__wordmark small{font:inherit}
+  .site-header__social{display:flex;align-items:center;flex:0 0 auto}
+  .site-header__social a{display:grid;place-items:center;width:40px;height:44px}
+  .site-header__social svg{width:22px;height:22px}
+  .site-header__menu{flex:0 0 auto;justify-content:center;margin-left:0}
+  .site-header__menuLabel{display:none}
+  .site-header__menuIcon{--menu-line:linear-gradient(90deg,rgba(236,229,218,.3),rgba(236,229,218,.85) 22%,rgba(236,229,218,.85) 78%,rgba(236,229,218,.3));width:30px;height:1px;border:0;background:var(--menu-line)}
+  .site-header__menuIcon::before,.site-header__menuIcon::after{content:"";position:absolute;left:0;right:0;height:1px;border:0;background:var(--menu-line);transition:top .3s var(--ease),transform .3s var(--ease)}
+  .site-header__menuIcon::before{top:-8px}
+  .site-header__menuIcon::after{top:8px}
+  body.nav-open .site-header__menuIcon{height:1px;background:transparent;transform:none}
+  body.nav-open .site-header__menuIcon::before{top:0;transform:rotate(45deg)}
+  body.nav-open .site-header__menuIcon::after{top:0;border-top:0;transform:rotate(-45deg)}
+  .site-nav{justify-content:flex-start;padding:calc(var(--header) + 18px) 24px max(24px,env(safe-area-inset-bottom));overflow-y:auto;background:rgba(11,10,9,.94);-webkit-backdrop-filter:blur(18px) saturate(110%);backdrop-filter:blur(18px) saturate(110%)}
+  .site-nav__list li{position:relative;border-bottom:0}
+  .site-nav__list li + li::before{content:"";position:absolute;top:0;left:30%;right:30%;height:1px;background:linear-gradient(90deg,transparent,rgba(236,229,218,.55),transparent)}
+  .site-nav__list a{justify-content:center;align-items:center;gap:0;min-height:54px;padding:4px 0;font-family:var(--font-sans);font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.18em;text-transform:uppercase;color:var(--text);transition:color .3s var(--ease)}
+  .site-nav__list a:hover{color:var(--brass)}
+  .site-nav__no,.site-nav__contact .eyebrow,.site-nav__social{display:none}
+  .site-nav__contact{position:relative;align-items:center;margin-top:12px;padding-top:12px}
+  .site-nav__contact::before{content:"";position:absolute;top:0;left:50%;width:48px;height:1px;margin-left:-24px;background:var(--brass)}
+  .site-nav__contact a{font-size:15px;letter-spacing:.02em}
+}
+
 /* =============================================================================
    Hero — jedna kompozycja: fotografia jako tło, treść u dołu, chroniony kontrast
    ============================================================================= */
@@ -114,7 +146,6 @@ body.nav-open .site-header__menuIcon::after{content:"";position:absolute;left:0;
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,10,9,.55) 0,rgba(11,10,9,.06) 12%,rgba(11,10,9,.72) 22%,rgba(11,10,9,.88) 34%,rgba(11,10,9,.95) 50%,rgba(11,10,9,.96) 100%)}
 .hero__text{position:relative;min-width:0;padding:0 var(--gutter) 22px}
 .hero__eyebrow{letter-spacing:.13em;text-shadow:0 1px 12px rgba(0,0,0,.8)}
-.hero__eyebrow span{display:block;height:0;overflow:hidden}
 .hero__eyebrow::before{content:"";display:inline-block;vertical-align:middle;width:18px;height:1px;margin:-2px 8px 0 0;background:var(--brass)}
 .hero__title{margin-top:12px;font-size:clamp(30px,8.4vw,40px);line-height:1.02;letter-spacing:-.025em;text-shadow:0 2px 24px rgba(0,0,0,.45)}
 .hero__title span{display:inline}
@@ -147,6 +178,58 @@ body.nav-open .site-header__menuIcon::after{content:"";position:absolute;left:0;
 .hero.is-running .hero__progress{animation:heroProgress 8s linear forwards}
 @keyframes heroProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
+/* Mobile (< 768 px) — hybryda z Release 1.1: wyśrodkowany tytuł „Równowaga” z liniami dekoracyjnymi,
+   fotografia na całą wysokość ekranu, przyciemnienia lokalne: za tekstem u góry oraz za faktami, przyciskami,
+   kontaktem i paskiem realizacji u dołu (pseudo-elementy w siatce dopasowują się do wysokości treści). */
+.hero__contact{display:none}
+@media (max-width:767.98px){
+  .hero{display:flex;flex-direction:column;align-items:stretch;min-height:100vh;min-height:100svh}
+  .hero::after{content:none}
+  .hero__media{inset:0;height:auto;z-index:-2}
+  .hero__media::before,.hero__media::after{display:none}
+  .hero__text{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(150px,1fr) auto auto auto auto;padding:10px 14px 12px;text-align:center}
+  .hero__text > *,.hero__text::before,.hero__text::after{grid-column:1}
+  .hero__text::before,.hero__text::after{content:"";z-index:-1;pointer-events:none}
+  .hero__text::before{grid-row:1 / 4;margin:calc(-10px - var(--header)) -14px -72px;background:linear-gradient(180deg,rgba(11,10,9,.82) 0,rgba(11,10,9,.78) calc(100% - 72px),rgba(11,10,9,.34) calc(100% - 32px),rgba(11,10,9,0) 100%)}
+  .hero__text::after{grid-row:5 / 9;margin:-84px -14px -12px;background:linear-gradient(0deg,rgba(11,10,9,.88) 0,rgba(11,10,9,.8) calc(100% - 90px),rgba(11,10,9,.34) calc(100% - 40px),rgba(11,10,9,0) 100%)}
+  .hero__eyebrow{grid-row:1;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.5vw,14px);font-size:clamp(10px,3.1vw,12px);letter-spacing:.2em;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+  .hero__eyebrow::before,.hero__eyebrow::after{content:"";display:block;flex:1 1 54px;min-width:8px;max-width:54px;width:auto;height:1px;margin:0;background:linear-gradient(90deg,transparent,rgba(196,164,118,.75))}
+  .hero__eyebrow::after{background:linear-gradient(90deg,rgba(196,164,118,.75),transparent)}
+  .hero__eyebrowCity{display:none}
+  .hero__title{grid-row:2;display:grid;grid-template-columns:max-content 1px max-content;justify-content:center;align-items:center;column-gap:clamp(7px,2vw,10px);row-gap:7px;margin-top:12px;font-size:clamp(29px,9.2vw,44px);font-weight:600;line-height:1;letter-spacing:-.04em;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .hero__title span{display:block}
+  .hero__title > span:first-child{grid-column:1 / -1;grid-row:1}
+  .hero__title > span:nth-child(2),.hero__title > span:nth-child(3){grid-row:2;font-size:.6em;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+  .hero__title > span:nth-child(2){grid-column:1;justify-self:end}
+  .hero__title > span:nth-child(3){grid-column:3;justify-self:start}
+  .hero__title::before{content:"";grid-column:2;grid-row:2;width:1px;height:.7em;background:linear-gradient(180deg,transparent,rgba(236,229,218,.7),transparent)}
+  .hero__lead{grid-row:3;max-width:31em;margin:10px auto 0;font-family:var(--font-sans);font-weight:400;font-size:14.5px;line-height:1.5;color:rgba(236,229,218,.92);text-shadow:0 1px 12px rgba(0,0,0,.7)}
+  .hero__lead::before{content:"";display:block;width:clamp(90px,34vw,160px);height:1px;margin:0 auto 10px;background:linear-gradient(90deg,transparent,rgba(236,229,218,.56),transparent)}
+  .hero__facts{grid-row:5;margin-top:0;text-align:left}
+  .hero__actions{grid-row:6;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
+  .hero__actions .btn,.hero__actions .btn-link{justify-content:center;width:100%;min-height:48px;padding:0 16px;font-family:var(--font-light);font-size:13px;font-weight:300;letter-spacing:.15em}
+  .hero__actions .btn-link{border:1px solid rgba(236,229,218,.32);background:rgba(11,10,9,.3)}
+  .hero__actions .btn-link::after{content:none}
+  .hero__actions .btn-link:hover{gap:10px;border-color:var(--brass)}
+  .hero__contact{grid-row:7;display:flex;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  .hero__contact a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 clamp(10px,3.4vw,16px);font-size:13px;letter-spacing:.02em;color:var(--text);transition:color .3s var(--ease)}
+  .hero__contact a + a::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:1px;background:linear-gradient(180deg,transparent,rgba(236,229,218,.6),transparent)}
+  .hero__contact a:hover{color:var(--brass)}
+  .hero__show{grid-row:8;margin-top:4px;text-align:left}
+}
+@media (max-width:359.98px){
+  .site-header{gap:2px;padding:0 2px 0 8px}
+  .site-header__logo img{width:46px;height:46px}
+  .site-header__wordmark{font-size:11.5px}
+  .site-header__social a{width:30px}
+  .hero__facts div{padding-right:4px}
+  .hero__facts dt{font-size:18px;white-space:nowrap}
+  .hero__facts dd{font-size:9.5px;letter-spacing:.06em}
+  .hero__facts div + div{padding-left:10px}
+  .hero__ctrl{width:33px}
+  .hero__projectName{font-size:14px}
+}
+
 /* =============================================================================
    Sekcje: ten sam rytm, różne odcienie (głębia bez jednolitej czerni)
    ============================================================================= */
@@ -163,6 +246,11 @@ body.nav-open .site-header__menuIcon::after{content:"";position:absolute;left:0;
 .section-head .eyebrow{color:var(--muted)}
 .section-head h2{grid-column:1 / -1;max-width:18ch;font-size:clamp(27px,7.2vw,34px)}
 .section-head__aside{grid-column:1 / -1;max-width:46ch;font-size:14px;color:var(--muted)}
+/* Mobile (< 768 px): zwarty rytm sekcji — bez pustych przestrzeni na początku i końcu */
+@media (max-width:767.98px){
+  :root{--section:42px}
+  .section-head{margin-bottom:22px;padding-top:16px}
+}
 
 /* =============================================================================
    Portfolio — pionowe, z wyróżnionymi realizacjami
@@ -274,6 +362,12 @@ body.service-preview-open{overflow:hidden;padding-right:var(--scrollbar-compensa
 .contact__map{display:block;margin-top:14px;overflow:hidden;border:1px solid var(--line)}
 .contact__map img{width:100%;aspect-ratio:16/7;object-fit:cover;filter:grayscale(1) invert(.88) contrast(.9) brightness(.9);transition:filter .6s var(--ease)}
 .contact__map:hover img{filter:none}
+/* Kolorowe ikony Instagrama i Facebooka przy linkach (mobile < 768 px; desktop bez zmian) */
+.contact__links svg,.site-footer__col svg{display:none}
+@media (max-width:767.98px){
+  .contact__links a,.site-footer__col a{gap:10px}
+  .contact__links svg,.site-footer__col svg{display:block;flex:0 0 auto;width:22px;height:22px}
+}
 
 .contact__form{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:28px;padding:22px 18px;background:var(--graphite-2);border:1px solid var(--line)}
 .contact__form > label{display:grid;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -305,7 +399,7 @@ body.service-preview-open{overflow:hidden;padding-right:var(--scrollbar-compensa
 /* =============================================================================
    Stopka
    ============================================================================= */
-.site-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px;padding:44px var(--gutter) 20px;background:var(--black);border-top:1px solid var(--line-brass)}
+.site-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px;padding:36px var(--gutter) 20px;background:var(--black);border-top:1px solid var(--line-brass)}
 .site-footer__brand{grid-column:1 / -1;display:flex;align-items:center;gap:16px}
 .site-footer__brand img{flex:0 0 auto;width:56px;height:56px}
 .site-footer__brand p{font-size:13px;line-height:1.5;color:var(--muted)}
@@ -362,13 +456,9 @@ body.service-preview-open{overflow:hidden;padding-right:var(--scrollbar-compensa
 .reveal.is-visible{opacity:1;transform:none}
 
 /* =============================================================================
-   ≥ 600 px — nagłówek z przyciskiem konsultacji
+   ≥ 600 px — odstępy w portfolio
    ============================================================================= */
 @media (min-width:600px){
-  .site-header__cta{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 18px;border:1px solid var(--line-brass);font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;transition:background .3s var(--ease),border-color .3s var(--ease)}
-  .site-header__cta:hover{background:var(--bordo);border-color:var(--bordo)}
-  .site-header__menu{margin-left:0}
-  body.nav-open .site-header__cta{visibility:hidden}
   .work__grid{column-gap:16px}
   .work__pair{gap:16px}
 }
@@ -378,6 +468,10 @@ body.service-preview-open{overflow:hidden;padding-right:var(--scrollbar-compensa
    ============================================================================= */
 @media (min-width:768px){
   :root{--gutter:36px;--header:68px;--section:76px}
+  .site-header__cta{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 18px;border:1px solid var(--line-brass);font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;transition:background .3s var(--ease),border-color .3s var(--ease)}
+  .site-header__cta:hover{background:var(--bordo);border-color:var(--bordo)}
+  .site-header__menu{margin-left:0}
+  body.nav-open .site-header__cta{visibility:hidden}
   body{font-size:16px}
   .hero{min-height:min(80svh,760px)}
   .hero__text{max-width:640px;padding-bottom:36px}
@@ -386,7 +480,6 @@ body.service-preview-open{overflow:hidden;padding-right:var(--scrollbar-compensa
   .hero__lead{font-size:16px}
   .hero__media::before,.hero__media::after{width:44px;height:44px}
   .hero__eyebrow{letter-spacing:.22em}
-  .hero__eyebrow span{display:inline;height:auto;overflow:visible}
   .hero__eyebrow::before{width:28px;margin-right:10px}
   .section-head{grid-template-columns:auto auto minmax(0,1fr);column-gap:14px;margin-bottom:36px}
   .section-head h2{font-size:clamp(34px,4.4vw,46px)}
