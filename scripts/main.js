@@ -14,8 +14,14 @@ setScrollProgress();
 
 const navToggle = $('#navToggle');
 const navToggleMobile = $('#navToggleMobile');
+const siteHeader = $('#siteHeader');
+const setHeaderState = () => siteHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
+window.addEventListener('scroll', setHeaderState, { passive:true });
+setHeaderState();
 function setNav(open){
+  const wasOpen = document.body.classList.contains('nav-open');
   document.body.classList.toggle('nav-open', open);
+  if(open && !wasOpen) setTimeout(() => $('.site-nav__list a')?.focus({ preventScroll:true }), 60);
   navToggle?.setAttribute('aria-expanded', String(open));
   navToggleMobile?.setAttribute('aria-expanded', String(open));
   navToggleMobile?.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
@@ -23,14 +29,23 @@ function setNav(open){
 function toggleNav(){ setNav(!document.body.classList.contains('nav-open')); }
 navToggle?.addEventListener('click', toggleNav);
 navToggleMobile?.addEventListener('click', toggleNav);
-$$('a[href^="#"]').forEach(link => link.addEventListener('click', () => setNav(false)));
+// Linki do sekcji zamykają menu i galerię (np. „Porozmawiajmy o Twoim wnętrzu” w galerii prowadzi do Kontaktu).
+$$('a[href^="#"]').forEach(link => link.addEventListener('click', () => { setNav(false); closeProject(); }));
 
 document.addEventListener('click', e => {
-  if(document.body.classList.contains('nav-open') && !e.target.closest('.rail') && !e.target.closest('.topbar__menu')) setNav(false);
+  if(document.body.classList.contains('nav-open') && !e.target.closest('.site-nav') && !e.target.closest('.site-header__menu')) setNav(false);
 });
 
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape') setNav(false);
+  const navOpen = document.body.classList.contains('nav-open');
+  if(e.key === 'Escape' && navOpen){ setNav(false); navToggleMobile?.focus(); }
+  // Menu pełnoekranowe (mobile): fokus pozostaje w menu i przycisku zamknięcia.
+  if(e.key === 'Tab' && navOpen){
+    const items = [navToggleMobile, ...$$('.site-nav a')].filter(el => el && el.getClientRects().length);
+    const first = items[0], last = items[items.length - 1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
 });
 
 // Bez IntersectionObserver treść pokazuje się od razu (nigdy nie zostaje niewidoczna).
@@ -44,20 +59,6 @@ const observer = !('IntersectionObserver' in window) ? { observe: el => el.class
 }, { threshold:.12, rootMargin:'0px 0px -6% 0px' });
 $$('.reveal').forEach(el => observer.observe(el));
 
-const poster = $('#heroPoster');
-if(site.hero?.poster) poster.src = site.hero.poster;
-const video = $('#heroVideo');
-if(video && site.hero?.video){
-  video.src = site.hero.video;
-  video.poster = site.hero.poster || '';
-  video.addEventListener('canplay', () => {
-    $('.hero__media')?.classList.add('video-ready');
-    video.play().catch(() => {});
-  }, { once:true });
-  video.addEventListener('error', () => $('.hero__media')?.classList.remove('video-ready'));
-} else {
-  video?.remove();
-}
 
 function projectMeta(project){
   return [
@@ -71,23 +72,44 @@ function projectImageAlt(project){
   return [`Realizacja ${project.title}`, project.location].filter(Boolean).join(', ');
 }
 
+// Portfolio w układzie magazynu: 3 wyróżnione realizacje + siatka o zmiennych proporcjach.
+// Każda realizacja ma kotwicę (#realizacja-<slug>) — gotowe pod przyszłe podstrony projektów.
+const FEATURED_PROJECTS = ['bernardynska', 'ksiecia-witolda', 'nowoczesna-stodola'];
+function projectItem(project, number, variant){
+  const description = variant.startsWith('feature') && project.description ? `<p class="work-item__desc">${project.description}</p>` : '';
+  return `
+    <article class="work-item work-item--${variant} reveal" id="realizacja-${project.slug}" data-slug="${project.slug}">
+      <button class="work-item__open project-card" type="button" data-project="${project.slug}" aria-label="Zobacz realizację ${project.title}">
+        <img src="${project.cover}" alt="${projectImageAlt(project)}" loading="lazy" decoding="async">
+        <span class="work-item__hint" aria-hidden="true">Zobacz realizację</span>
+      </button>
+      <div class="work-item__caption">
+        <span class="work-item__no" aria-hidden="true">${String(number).padStart(2, '0')}</span>
+        <h3>${project.title}</h3>
+        <p class="work-item__meta">${projectMeta(project)}</p>
+        ${description}
+      </div>
+    </article>`;
+}
+
 function renderProjects(){
+  const featuredWrap = $('#projectsFeatured');
   const grid = $('#projectsGrid');
   if(!grid) return;
-  grid.innerHTML = (site.projects || []).map(project => `
-    <button class="project-card reveal" data-project="${project.slug}" aria-label="Otwórz realizację ${project.title}">
-      <img src="${project.cover}" alt="${projectImageAlt(project)}" loading="lazy">
-      <span class="project-card__open">Otwórz galerię</span>
-      <span class="project-card__content">
-        <h3>${project.title}</h3>
-        <p>${projectMeta(project)}</p>
-      </span>
-    </button>
-  `).join('');
-  $$('.project-card').forEach(card => {
-    observer.observe(card);
-    card.addEventListener('click', () => openProject(card.dataset.project));
-  });
+  const projects = site.projects || [];
+  const featured = featuredWrap ? FEATURED_PROJECTS.map(slug => projects.find(p => p.slug === slug)).filter(Boolean) : [];
+  const rest = projects.filter(p => !featured.includes(p));
+  let number = 0;
+  if(featuredWrap && featured.length){
+    const [first, ...pair] = featured;
+    const variants = ['feature-tall', 'feature-offset'];
+    featuredWrap.innerHTML = projectItem(first, ++number, 'feature-wide') +
+      `<div class="work__pair">${pair.map((p, i) => projectItem(p, ++number, variants[i])).join('')}</div>`;
+  }
+  const pattern = ['wide', 'narrow', 'narrow', 'wide'];
+  grid.innerHTML = rest.map((p, i) => projectItem(p, ++number, pattern[i % pattern.length])).join('');
+  $$('.work-item').forEach(item => observer.observe(item));
+  $$('[data-project]').forEach(button => button.addEventListener('click', () => openProject(button.dataset.project)));
 }
 
 function renderServices(){
@@ -353,35 +375,6 @@ if (formNote && formStatus) {
     formNote.classList.add(formStatus === 'success' ? 'form-note--success' : 'form-note--error');
   }
 }
-
-// Karuzela realizacji na stronie głównej. Galeria po kliknięciu pozostaje bez zmian.
-const projectsGrid = document.querySelector('#projectsGrid');
-const projectsNext = document.querySelector('#projectsNext');
-const projectsPrev = document.querySelector('#projectsPrev');
-const scrollMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-function projectStep(){
-  const card = projectsGrid?.querySelector('.project-card');
-  return card ? card.getBoundingClientRect().width + 1 : (projectsGrid?.clientWidth || 0) * .9;
-}
-function updateProjectArrows(){
-  if(!projectsGrid || !projectsPrev || !projectsNext) return;
-  const atStart = projectsGrid.scrollLeft <= 12;
-  const atEnd = projectsGrid.scrollLeft + projectsGrid.clientWidth >= projectsGrid.scrollWidth - 12;
-  projectsPrev.classList.toggle('is-visible', !atStart);
-  projectsNext.style.opacity = atEnd ? '.42' : '1';
-}
-projectsNext?.addEventListener('click', () => {
-  if(!projectsGrid) return;
-  const nearEnd = projectsGrid.scrollLeft + projectsGrid.clientWidth >= projectsGrid.scrollWidth - 12;
-  projectsGrid.scrollTo({ left: nearEnd ? projectsGrid.scrollWidth : projectsGrid.scrollLeft + projectStep(), behavior: scrollMotion() });
-});
-projectsPrev?.addEventListener('click', () => {
-  if(!projectsGrid) return;
-  projectsGrid.scrollTo({ left: Math.max(0, projectsGrid.scrollLeft - projectStep()), behavior: scrollMotion() });
-});
-projectsGrid?.addEventListener('scroll', updateProjectArrows, { passive:true });
-window.addEventListener('resize', updateProjectArrows);
-setTimeout(updateProjectArrows, 120);
 
 // Mobilny skrót „Umów konsultację” (≤760 px): widoczny tylko przy przewijaniu w górę, poza hero i sekcją Kontakt;
 // ukryty przy otwartym menu, galerii, podglądzie usługi, banerze cookies i podczas wpisywania w formularzu.
