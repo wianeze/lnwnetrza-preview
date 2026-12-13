@@ -412,7 +412,7 @@ if (formNote && formStatus) {
   update();
 })();
 
-// Hero: prezentacja wybranych realizacji — losowe pierwsze zdjęcie (skrypt w hero), zmiana co 8 s, przenikanie ~1,2 s,
+// Hero: prezentacja wybranych realizacji — losowe pierwsze zdjęcie (skrypt w hero), zmiana co 6 s, przenikanie 1 s,
 // licznik, ręczna zmiana, pauza, otwarcie galerii bieżącej realizacji. Kolejne zdjęcie pobierane z wyprzedzeniem;
 // rotacja zatrzymana poza ekranem, w nieaktywnej karcie i przy prefers-reduced-motion (wtedy tylko ręcznie).
 (() => {
@@ -445,8 +445,8 @@ if (formNote && formStatus) {
     if(paused || !inView || document.hidden || total < 2) return;
     void hero.offsetWidth;
     hero.classList.add('is-running');
-    prepTimer = setTimeout(() => prepare((index + 1) % total), 3000);
-    timer = setTimeout(() => go(index + 1, false), 8000);
+    prepTimer = setTimeout(() => prepare((index + 1) % total), 2000);
+    timer = setTimeout(() => go(index + 1, false), 6000);
   };
   const go = (target, manual) => {
     target = (target + total) % total;
