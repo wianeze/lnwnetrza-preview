@@ -207,6 +207,8 @@ body.nav-open .site-header__menuIcon::after{content:"";position:absolute;left:0;
   .hero__lead{grid-row:3;max-width:31em;margin:10px auto 0;font-family:var(--font-sans);font-weight:400;font-size:14.5px;line-height:1.5;color:rgba(236,229,218,.92)}
   .hero__lead::before{content:"";display:block;width:clamp(90px,34vw,160px);height:1px;margin:0 auto 10px;background:linear-gradient(90deg,transparent,rgba(236,229,218,.56),transparent)}
   .hero__facts{grid-row:5;margin-top:0;text-align:center}
+  /* Dolna część hero: jeden prostokątny panel o jednolitej przezroczystości, od linii trzech kolumn do dolnej krawędzi (pełna szerokość) */
+  .hero__text::before{content:"";grid-column:1;grid-row:5 / -1;margin:0 -14px -12px;background:rgba(11,10,9,.74);pointer-events:none}
   /* Kolejność na telefonie: Wrocław · 10+ · Od A do Z (HTML bez zmian); separatory wg kolejności wizualnej */
   .hero__facts div,.hero__facts div + div{padding:12px 6px 0;border-left:0}
   .hero__facts div:nth-child(2){order:-1}
